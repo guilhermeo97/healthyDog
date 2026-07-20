@@ -1,0 +1,24 @@
+# Etapa 1: Compilação (Build)
+FROM node:22-alpine AS builder
+WORKDIR /healthydog
+COPY package*.json ./
+# Instala todas as dependências (incluindo as de desenvolvimento para o tsc funcionar)
+RUN npm ci
+COPY . .
+RUN npm run build
+
+# Etapa 2: Execução em Produção
+FROM node:22-alpine
+WORKDIR /healthydog
+ENV NODE_ENV=production
+
+COPY package*.json ./
+# Instala APENAS as dependências de produção (produz uma imagem menor)
+RUN npm ci --only=production
+
+# Copia apenas o código JavaScript compilado da etapa anterior
+COPY --from=builder /healthydog/dist ./dist
+
+USER node
+EXPOSE 3000
+CMD ["npm", "run", "start"]

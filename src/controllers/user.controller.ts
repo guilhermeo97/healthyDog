@@ -4,6 +4,7 @@ import type { User } from "../models/types/user";
 import CreateUserDto from "./dto/create-user.dto";
 import UpdateUserDto from "./dto/update-user.dto";
 import { validate } from "class-validator";
+import { hashPassword } from "../utils/bcrypt";
 
 export default class UserController {
   userModel: UserModel;
@@ -53,7 +54,7 @@ export default class UserController {
         }
       });
       if (valid) return valid;
-      console.log("Creating user with data:", dto);
+      dto.password = await hashPassword(dto.password);
       const user: User = {
         school: dto.school,
         fullName: dto.fullName,

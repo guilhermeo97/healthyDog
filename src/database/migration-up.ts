@@ -21,17 +21,17 @@ export async function migrateUp() {
     );`;
     await Database.query(sql);
     const sqlNames = "SELECT name FROM migrations;";
-    const queryNames = await Database.query(sqlNames);
+    const queryNames = await Database.query<any>(sqlNames);
 
     const migrations = readdirSync(
-      "/healthydog/src/database/migrations"
+      "/healthydog/src/database/migrations",
     ).sort();
     console.log("Migrations encontradas:", migrations);
     for (const file of migrations) {
       console.log("Verificando migração:", file.replace(".ts", ""));
       const sql = "SELECT name FROM migrations WHERE name = ?;";
-      const query = await Database.query(sql, [file.replace(".ts", "")]);
-      if (query.rows.length > 0) {
+      const query = await Database.query<any>(sql, [file.replace(".ts", "")]);
+      if (query.length > 0) {
         console.log("Migração já aplicada:", file);
         continue;
       }
@@ -39,7 +39,7 @@ export async function migrateUp() {
       const arquivo = readFileSync(pasta, "utf-8");
       const match = [
         ...arquivo.matchAll(
-          /export\s+async\s+function\s+up\(\)[\s\S]*?Database\.query\(\s*`([\s\S]*?)`/g
+          /export\s+async\s+function\s+up\(\)[\s\S]*?Database\.query\(\s*`([\s\S]*?)`/g,
         ),
       ];
       const matchs = match.map((match) => match[1]);
@@ -48,11 +48,11 @@ export async function migrateUp() {
         continue;
       }
       const queries = matchs.map((e) => e?.replace(/\n/g, " ").trim());
-      const result = await Database.query(queries.join(" "));
+      const result = await Database.query<any>(queries.join(" "));
       const insertMigration =
         "INSERT INTO migrations (name, batch) VALUES (?, ?);";
-      const batchNumber = queryNames.rows.length + 1;
-      await Database.query(insertMigration, [
+      const batchNumber = queryNames.length + 1;
+      await Database.query<any>(insertMigration, [
         file.replace(".ts", ""),
         batchNumber,
       ]);

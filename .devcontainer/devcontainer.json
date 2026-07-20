@@ -1,7 +1,7 @@
 {
   "name": "healthyDog",
-  "dockerComposeFile": "../docker-compose.yml",
-  "service": "app_healthydog",
+  "dockerComposeFile": "../docker-compose.dev.yml",
+  "service": "app_healthydog_dev",
   "workspaceFolder": "/healthydog",
   "customizations": {
     "vscode": {

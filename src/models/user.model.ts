@@ -52,6 +52,25 @@ export default class UserModel {
     }
   }
 
+  async getByEmail(email: string) {
+    try {
+      const sql = "SELECT * FROM users WHERE email = ?";
+      const query = await Database.query<User[]>(sql, [email]);
+      if (query.length === 0) {
+        return null;
+      }
+      const row = query[0];
+      const mappedUser = this.mapRowToUser(row);
+      return mappedUser;
+    } catch (error: unknown) {
+      console.error("Database error:", error);
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error("Erro desconhecido no banco de dados");
+    }
+  }
+
   async getAll(status: number) {
     try {
       let sql = "";
