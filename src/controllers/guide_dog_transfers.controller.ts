@@ -4,6 +4,12 @@ import type { GuideDogTransfer } from "../models/types/guide_dog_transfers";
 import CreateGuideDogTransferDto from "./dto/create-guide-dog-transfer.dto";
 import { validate } from "class-validator";
 import UpdateGuideDogTransferDto from "./dto/update-guide-dog-transfer.dto";
+import {
+  canAccessGuideDog,
+  canReferenceUser,
+  forbidden,
+  guideDogScope,
+} from "../services/access.service";
 
 export default class GuideDogTransferController {
   guideDogTransferModel: GuideDogTransferModel;
@@ -23,7 +29,6 @@ export default class GuideDogTransferController {
     try {
       const { guideDogId, userId, startDate, endDate, transferReason } =
         req.body;
-      console.log("Received data for creating guide dog transfer:", req.body);
       const dto = new CreateGuideDogTransferDto(
         guideDogId,
         userId,
@@ -31,7 +36,6 @@ export default class GuideDogTransferController {
         transferReason,
         endDate,
       );
-      console.log(dto);
       const valid = await validate(dto).then((errors) => {
         if (errors.length > 0) {
           const messages = errors
@@ -41,6 +45,13 @@ export default class GuideDogTransferController {
         }
       });
       if (valid) return valid;
+      const currentUser = req.currentUser!;
+      if (
+        !(await canAccessGuideDog(currentUser, dto.guideDogId)) ||
+        !(await canReferenceUser(currentUser, dto.userId))
+      ) {
+        return forbidden(res);
+      }
       const guideDogTransfer: GuideDogTransfer = {
         guideDogId: dto.guideDogId,
         userId: dto.userId,
@@ -86,6 +97,9 @@ export default class GuideDogTransferController {
       if (!findGuideDogTransfer) {
         return res.status(200).json([]);
       }
+      if (!(await canAccessGuideDog(req.currentUser!, findGuideDogTransfer.guideDogId))) {
+        return forbidden(res);
+      }
       return res.status(200).json(findGuideDogTransfer);
     } catch (error) {
       next(error);
@@ -100,7 +114,9 @@ export default class GuideDogTransferController {
     */
 
     try {
-      const findGuideDogTransfers = await this.guideDogTransferModel.getAll();
+      const findGuideDogTransfers = await this.guideDogTransferModel.getAll(
+        guideDogScope(req.currentUser!),
+      );
       return res.status(200).json(findGuideDogTransfers);
     } catch (error) {
       next(error);
@@ -146,6 +162,17 @@ export default class GuideDogTransferController {
         }
       });
       if (valid) return valid;
+      const currentUser = req.currentUser!;
+      const existing = await this.guideDogTransferModel.getId(id);
+      if (
+        existing &&
+        (!(await canAccessGuideDog(currentUser, existing.guideDogId)) ||
+          (dto.guideDogId !== null &&
+            !(await canAccessGuideDog(currentUser, dto.guideDogId))) ||
+          !(await canReferenceUser(currentUser, dto.userId)))
+      ) {
+        return forbidden(res);
+      }
       const guideDogTransfer: Partial<GuideDogTransfer> = {
         id,
         guideDogId: dto.guideDogId,
@@ -186,6 +213,13 @@ export default class GuideDogTransferController {
 
       if (!id || id <= 0 || isNaN(id)) {
         return res.status(400).json({ message: "Invalid ID" });
+      }
+      const existing = await this.guideDogTransferModel.getId(id);
+      if (
+        existing &&
+        !(await canAccessGuideDog(req.currentUser!, existing.guideDogId))
+      ) {
+        return forbidden(res);
       }
       const deleteResult = await this.guideDogTransferModel.delete(id);
       if (!deleteResult) {

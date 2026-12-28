@@ -1,6 +1,7 @@
 import Database from "../database/database";
 import type { GuideDogTransfer } from "./types/guide_dog_transfers";
 import type { ResultSetHeader } from "mysql2/typings/mysql/lib/protocol/packets/ResultSetHeader";
+import type { Scope } from "../services/access.service";
 
 export default class GuideDogTransferModel {
   constructor() {}
@@ -49,10 +50,10 @@ export default class GuideDogTransferModel {
     }
   }
 
-  async getAll() {
+  async getAll(scope: Scope) {
     try {
-      const sql = "SELECT * FROM guide_dog_transfers";
-      const query = await Database.query<GuideDogTransfer[]>(sql);
+      const sql = `SELECT * FROM guide_dog_transfers WHERE guide_dog_id IN (SELECT id FROM guide_dogs WHERE ${scope.condition})`;
+      const query = await Database.query<GuideDogTransfer[]>(sql, scope.params);
 
       if (query.length === 0) {
         return [];

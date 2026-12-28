@@ -1,6 +1,7 @@
 import Database from "../database/database";
 import type { MedicalConsultation } from "./types/medical-consultation";
 import type { ResultSetHeader } from "mysql2/typings/mysql/lib/protocol/packets/ResultSetHeader";
+import type { Scope } from "../services/access.service";
 
 export default class MedicalConsultationModel {
   constructor() {}
@@ -53,10 +54,10 @@ export default class MedicalConsultationModel {
     }
   }
 
-  async getAll() {
+  async getAll(scope: Scope) {
     try {
-      const sql = "SELECT * FROM medical_consultations";
-      const query = await Database.query<MedicalConsultation[]>(sql);
+      const sql = `SELECT * FROM medical_consultations WHERE guide_dog_id IN (SELECT id FROM guide_dogs WHERE ${scope.condition})`;
+      const query = await Database.query<MedicalConsultation[]>(sql, scope.params);
 
       if (query.length === 0) {
         return [];

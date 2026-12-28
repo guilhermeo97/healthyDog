@@ -1,10 +1,9 @@
-// types/express.d.ts
-import { UserPayload } from "../types";
+import type { CurrentUser } from "./user-payload";
 
 declare global {
   namespace Express {
     interface Request {
-      currentUser?: UserPayload;
+      currentUser?: CurrentUser;
     }
   }
 }

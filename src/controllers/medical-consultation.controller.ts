@@ -4,6 +4,12 @@ import type { MedicalConsultation } from "../models/types/medical-consultation";
 import CreateMedicalConsultationDto from "./dto/create-medical-consultation.dto";
 import { validate } from "class-validator";
 import UpdateMedicalConsultationDto from "./dto/update-medical-consultation.dto";
+import {
+  canAccessGuideDog,
+  canReferenceUser,
+  forbidden,
+  guideDogScope,
+} from "../services/access.service";
 
 export default class MedicalConsultationController {
   medicalConsultationModel: MedicalConsultationModel;
@@ -46,6 +52,13 @@ export default class MedicalConsultationController {
         }
       });
       if (valid) return valid;
+      const currentUser = req.currentUser!;
+      if (
+        !(await canAccessGuideDog(currentUser, dto.guideDogId)) ||
+        !(await canReferenceUser(currentUser, dto.userId))
+      ) {
+        return forbidden(res);
+      }
       const medicalConsultation: MedicalConsultation = {
         guideDogId: dto.guideDogId,
         userId: dto.userId,
@@ -95,6 +108,9 @@ export default class MedicalConsultationController {
       if (!findMedicalConsultation) {
         return res.status(200).json([]);
       }
+      if (!(await canAccessGuideDog(req.currentUser!, findMedicalConsultation.guideDogId))) {
+        return forbidden(res);
+      }
       return res.status(200).json(findMedicalConsultation);
     } catch (error) {
       next(error);
@@ -114,7 +130,9 @@ export default class MedicalConsultationController {
 
     try {
       const findMedicalConsultations =
-        await this.medicalConsultationModel.getAll();
+        await this.medicalConsultationModel.getAll(
+        guideDogScope(req.currentUser!),
+      );
       return res.status(200).json(findMedicalConsultations);
     } catch (error) {
       next(error);
@@ -167,6 +185,17 @@ export default class MedicalConsultationController {
         }
       });
       if (valid) return valid;
+      const currentUser = req.currentUser!;
+      const existing = await this.medicalConsultationModel.getId(id);
+      if (
+        existing &&
+        (!(await canAccessGuideDog(currentUser, existing.guideDogId)) ||
+          (dto.guideDogId !== null &&
+            !(await canAccessGuideDog(currentUser, dto.guideDogId))) ||
+          !(await canReferenceUser(currentUser, dto.userId)))
+      ) {
+        return forbidden(res);
+      }
       const medicalConsultation: Partial<MedicalConsultation> = {
         id,
         guideDogId: dto.guideDogId,
@@ -209,6 +238,13 @@ export default class MedicalConsultationController {
 
       if (!id || id <= 0 || isNaN(id)) {
         return res.status(400).json({ message: "Invalid ID" });
+      }
+      const existing = await this.medicalConsultationModel.getId(id);
+      if (
+        existing &&
+        !(await canAccessGuideDog(req.currentUser!, existing.guideDogId))
+      ) {
+        return forbidden(res);
       }
       const deleteResult = await this.medicalConsultationModel.delete(id);
       if (!deleteResult) {

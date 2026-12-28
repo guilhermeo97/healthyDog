@@ -75,22 +75,25 @@ export default class UserModel {
     }
   }
 
-  async getAll(status: number) {
+  // schoolId limita o resultado a uma escola; null traz todas
+  async getAll(status: number, schoolId: number | null) {
     try {
       let sql = "";
       let statusFilter = 3;
       if (status == 1 || status == 0) {
-        sql = "SELECT * FROM users WHERE state = ?;";
+        sql = "SELECT * FROM users WHERE (? IS NULL OR school_id = ?) AND state = ?;";
         statusFilter = status;
       } else if (status == 3) {
-        sql = "SELECT * FROM users;";
+        sql = "SELECT * FROM users WHERE (? IS NULL OR school_id = ?);";
       }
       if (sql === "") {
         return [];
       }
       const query = await Database.query<User[]>(
         sql,
-        statusFilter === 3 ? [] : [statusFilter],
+        statusFilter === 3
+          ? [schoolId, schoolId]
+          : [schoolId, schoolId, statusFilter],
       );
       if (query.length === 0) {
         return [];

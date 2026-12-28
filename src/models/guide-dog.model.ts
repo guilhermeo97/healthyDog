@@ -1,6 +1,7 @@
 import Database from "../database/database";
 import type { GuideDog } from "./types/guide-dog";
 import type { ResultSetHeader } from "mysql2/typings/mysql/lib/protocol/packets/ResultSetHeader";
+import type { Scope } from "../services/access.service";
 
 export default class GuideDogModel {
   constructor() {}
@@ -49,22 +50,22 @@ export default class GuideDogModel {
     }
   }
 
-  async getAll(status: number) {
+  async getAll(status: number, scope: Scope) {
     try {
       let sql = "";
       let statusFilter = 3;
       if (status === 1 || status === 0) {
-        sql = "SELECT * FROM guide_dogs WHERE state = ?;";
+        sql = `SELECT * FROM guide_dogs WHERE state = ? AND ${scope.condition};`;
         statusFilter = status;
       } else if (status === 3) {
-        sql = "SELECT * FROM guide_dogs;";
+        sql = `SELECT * FROM guide_dogs WHERE ${scope.condition};`;
       }
       if (sql === "") {
         return [];
       }
       const query = await Database.query<GuideDog[]>(
         sql,
-        statusFilter === 3 ? [] : [statusFilter],
+        statusFilter === 3 ? scope.params : [statusFilter, ...scope.params],
       );
       if (query.length === 0) {
         return [];

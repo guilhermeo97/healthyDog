@@ -4,6 +4,12 @@ import MedicationModel from "../models/medicantion.model";
 import CreateMedicationDto from "./dto/create-medication.dto";
 import { validate } from "class-validator";
 import UpdateMedicationDto from "./dto/update-medication.dto";
+import {
+  canAccessGuideDog,
+  canReferenceUser,
+  forbidden,
+  guideDogScope,
+} from "../services/access.service";
 
 export default class MedicationController {
   medicationModel: MedicationModel;
@@ -52,6 +58,13 @@ export default class MedicationController {
         }
       });
       if (valid) return valid;
+      const currentUser = req.currentUser!;
+      if (
+        !(await canAccessGuideDog(currentUser, dto.guideDogId)) ||
+        !(await canReferenceUser(currentUser, dto.userId))
+      ) {
+        return forbidden(res);
+      }
       const medication: Medication = {
         guideDogId: dto.guideDogId,
         userId: dto.userId,
@@ -95,6 +108,9 @@ export default class MedicationController {
       if (!findMedication) {
         return res.status(200).json([]);
       }
+      if (!(await canAccessGuideDog(req.currentUser!, findMedication.guideDogId))) {
+        return forbidden(res);
+      }
       return res.status(200).json(findMedication);
     } catch (error) {
       next(error);
@@ -108,7 +124,9 @@ export default class MedicationController {
       Retornar os medicamentos encontradas com status 200 ou um erro apropriado
     */
     try {
-      const findMedications = await this.medicationModel.getAll();
+      const findMedications = await this.medicationModel.getAll(
+        guideDogScope(req.currentUser!),
+      );
       return res.status(200).json(findMedications);
     } catch (error) {
       next(error);
@@ -162,6 +180,17 @@ export default class MedicationController {
         }
       });
       if (valid) return valid;
+      const currentUser = req.currentUser!;
+      const existing = await this.medicationModel.getId(id);
+      if (
+        existing &&
+        (!(await canAccessGuideDog(currentUser, existing.guideDogId)) ||
+          (dto.guideDogId !== null &&
+            !(await canAccessGuideDog(currentUser, dto.guideDogId))) ||
+          !(await canReferenceUser(currentUser, dto.userId)))
+      ) {
+        return forbidden(res);
+      }
       const medication: Partial<Medication> = {
         id,
         guideDogId: dto.guideDogId,
@@ -197,6 +226,13 @@ export default class MedicationController {
       const id = Number(req.params.id);
       if (!id || id <= 0 || isNaN(id)) {
         return res.status(400).json({ message: "Invalid ID" });
+      }
+      const existing = await this.medicationModel.getId(id);
+      if (
+        existing &&
+        !(await canAccessGuideDog(req.currentUser!, existing.guideDogId))
+      ) {
+        return forbidden(res);
       }
       const deleteResult = await this.medicationModel.delete(id);
       if (!deleteResult) {

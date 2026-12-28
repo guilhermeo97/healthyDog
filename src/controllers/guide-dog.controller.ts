@@ -4,6 +4,13 @@ import type { GuideDog } from "../models/types/guide-dog";
 import CreateGuideDogDto from "./dto/create-guide-dog.dto";
 import UpdateGuideDogDto from "./dto/update-guide-dog.dto";
 import { validate } from "class-validator";
+import {
+  canAccessGuideDog,
+  canAccessSchool,
+  canReferenceUser,
+  forbidden,
+  guideDogScope,
+} from "../services/access.service";
 
 export default class GuideDogController {
   guideDogModel: GuideDogModel;
@@ -51,6 +58,13 @@ export default class GuideDogController {
         }
       });
       if (valid) return valid;
+      const currentUser = req.currentUser!;
+      if (
+        !canAccessSchool(currentUser, dto.schoolId) ||
+        !(await canReferenceUser(currentUser, dto.userId))
+      ) {
+        return forbidden(res);
+      }
       const guideDog: GuideDog = {
         schoolId: dto.schoolId,
         userId: dto.userId,
@@ -92,6 +106,9 @@ export default class GuideDogController {
       if (!findGuideDog) {
         return res.status(200).json([]);
       }
+      if (!(await canAccessGuideDog(req.currentUser!, id))) {
+        return forbidden(res);
+      }
       return res.status(200).json(findGuideDog);
     } catch (error) {
       next(error);
@@ -110,7 +127,10 @@ export default class GuideDogController {
       if (status !== 1 && status !== 0 && status !== 3) {
         return res.status(400).json({ message: "Invalid status" });
       }
-      const findGuideDogs = await this.guideDogModel.getAll(status);
+      const findGuideDogs = await this.guideDogModel.getAll(
+        status,
+        guideDogScope(req.currentUser!),
+      );
       return res.status(200).json(findGuideDogs);
     } catch (error) {
       next(error);
@@ -163,6 +183,17 @@ export default class GuideDogController {
         }
       });
       if (valid) return valid;
+      const currentUser = req.currentUser!;
+      const existing = await this.guideDogModel.getId(id);
+      if (
+        existing &&
+        (!canAccessSchool(currentUser, existing.schoolId) ||
+          (dto.schoolId !== null &&
+            !canAccessSchool(currentUser, dto.schoolId)) ||
+          !(await canReferenceUser(currentUser, dto.userId)))
+      ) {
+        return forbidden(res);
+      }
       const guideDog: Partial<GuideDog> = {
         id,
         schoolId: dto.schoolId,
@@ -197,6 +228,10 @@ export default class GuideDogController {
       const id = Number(req.params.id);
       if (!id || id <= 0 || isNaN(id)) {
         return res.status(400).json({ message: "Invalid ID" });
+      }
+      const existing = await this.guideDogModel.getId(id);
+      if (existing && !canAccessSchool(req.currentUser!, existing.schoolId)) {
+        return forbidden(res);
       }
       const deleteGuideDog = await this.guideDogModel.delete(id);
       if (!deleteGuideDog) {

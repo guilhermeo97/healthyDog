@@ -4,6 +4,12 @@ import type { School } from "../models/types/school";
 import CreateSchoolDto from "./dto/create-school.dto";
 import { validate } from "class-validator";
 import UpdateSchoolDto from "./dto/update-school.dto";
+import { Role } from "../models/types/roles";
+import {
+  canAccessSchool,
+  forbidden,
+  schoolFilter,
+} from "../services/access.service";
 
 export default class SchoolController {
   schoolModel: SchoolModel;
@@ -68,6 +74,9 @@ export default class SchoolController {
       if (!id || id <= 0 || isNaN(id)) {
         return res.status(400).json({ message: "Invalid ID" });
       }
+      if (!canAccessSchool(req.currentUser!, id)) {
+        return forbidden(res);
+      }
       const findSchool = await this.schoolModel.getId(id);
       if (!findSchool) {
         return res.status(200).json([]);
@@ -93,7 +102,10 @@ export default class SchoolController {
       if (status !== 1 && status !== 0 && status !== 3) {
         return res.status(400).json({ message: "Invalid status" });
       }
-      const findSchools = await this.schoolModel.getAll(status);
+      const findSchools = await this.schoolModel.getAll(
+        status,
+        schoolFilter(req.currentUser!),
+      );
       return res.status(200).json(findSchools);
     } catch (error) {
       next(error);
@@ -128,6 +140,14 @@ export default class SchoolController {
         }
       });
       if (valid) return valid;
+      const currentUser = req.currentUser!;
+      // Só o admin ativa ou desativa escolas
+      if (
+        !canAccessSchool(currentUser, id) ||
+        (currentUser.role !== Role.ADMIN && dto.state !== null)
+      ) {
+        return forbidden(res);
+      }
       const school: Partial<School> = {
         id,
         name: dto.name,

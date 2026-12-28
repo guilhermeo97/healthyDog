@@ -84,13 +84,10 @@ export default class LoginController {
     /*
       Ler o ID do usuário logado a partir do token já validado
       Buscar o usuário no banco para devolver os dados atuais
-      Retornar o usuário com status 200 ou 401 se ele não existir ou estiver inativo
+      Retornar o usuário com status 200 (o authMiddleware já barra inativos)
     */
     try {
-      const user = await this.userModel.getId(Number(req.currentUser?.userId));
-      if (!user || !user.state) {
-        return res.status(401).json({ message: "User not found or inactive" });
-      }
+      const user = await this.userModel.getId(req.currentUser!.userId);
       return res.status(200).json(user);
     } catch (error) {
       next(error);
