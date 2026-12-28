@@ -8,6 +8,7 @@
     "dev": "tsx watch src/app.ts",
     "migrate:up": "tsx src/database/migration-up.ts",
     "migrate:down": "tsx src/database/migration-down.ts",
+    "create-admin": "tsx src/database/create-admin.ts",
     "build": "tsc",
     "start": "node dist/app.js"
   },

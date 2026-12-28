@@ -15,8 +15,12 @@ import MedicalConsultationController from "../controllers/medical-consultation.c
 import { errorHandler } from "../middlewares/errorHandler";
 import LoginController from "../controllers/login.controller";
 import { authMiddleware } from "../middlewares/auth";
+import { requireRole } from "../middlewares/require-role";
+import { Role } from "../models/types/roles";
 
 const router = Router();
+const onlyAdmin = requireRole(Role.ADMIN);
+const adminOrSchool = requireRole(Role.ADMIN, Role.SCHOOL_USER);
 const schoolController = new SchoolController();
 const userController = new UserController();
 const guideController = new GuideDogController();
@@ -48,17 +52,20 @@ router.get(
 router.patch(
   "/school/:id",
   authMiddleware,
+  adminOrSchool,
   schoolController.updateSchool.bind(schoolController),
 );
 
 router.post(
   "/school",
   authMiddleware,
+  onlyAdmin,
   schoolController.create.bind(schoolController),
 );
 router.delete(
   "/school/:id",
   authMiddleware,
+  onlyAdmin,
   schoolController.deleteSchool.bind(schoolController),
 );
 
@@ -66,6 +73,7 @@ router.delete(
 router.get(
   "/user/all/:status",
   authMiddleware,
+  adminOrSchool,
   userController.getUsers.bind(userController),
 );
 router.get(
@@ -76,6 +84,7 @@ router.get(
 router.post(
   "/user",
   authMiddleware,
+  adminOrSchool,
   userController.createUser.bind(userController),
 );
 router.patch(
@@ -86,6 +95,7 @@ router.patch(
 router.delete(
   "/user/:id",
   authMiddleware,
+  adminOrSchool,
   userController.deleteUser.bind(userController),
 );
 
@@ -104,16 +114,19 @@ router.get(
 router.post(
   "/guidedog",
   authMiddleware,
+  adminOrSchool,
   guideController.createGuideDog.bind(guideController),
 );
 router.patch(
   "/guidedog/:id",
   authMiddleware,
+  adminOrSchool,
   guideController.updateGuideDog.bind(guideController),
 );
 router.delete(
   "/guidedog/:id",
   authMiddleware,
+  adminOrSchool,
   guideController.deleteGuideDog.bind(guideController),
 );
 
@@ -141,6 +154,7 @@ router.patch(
 router.delete(
   "/medication/:id",
   authMiddleware,
+  adminOrSchool,
   medicationController.deleteMedication.bind(medicationController),
 );
 
@@ -174,6 +188,7 @@ router.patch(
 router.delete(
   "/medical-consultation/:id",
   authMiddleware,
+  adminOrSchool,
   medicalConsultationController.deleteMedicalConsultation.bind(
     medicalConsultationController,
   ),
@@ -183,6 +198,7 @@ router.delete(
 router.post(
   "/guide-dog-transfers",
   authMiddleware,
+  adminOrSchool,
   guideDogTransferController.create.bind(guideDogTransferController),
 );
 router.get(
@@ -202,6 +218,7 @@ router.get(
 router.patch(
   "/guide-dog-transfers/:id",
   authMiddleware,
+  adminOrSchool,
   guideDogTransferController.updateGuideDogTransfer.bind(
     guideDogTransferController,
   ),
@@ -209,6 +226,7 @@ router.patch(
 router.delete(
   "/guide-dog-transfers/:id",
   authMiddleware,
+  adminOrSchool,
   guideDogTransferController.deleteGuideDogTransfer.bind(
     guideDogTransferController,
   ),
@@ -216,6 +234,8 @@ router.delete(
 
 // Login route
 router.post("/login", loginController.login.bind(loginController));
+router.post("/logout", loginController.logout.bind(loginController));
+router.get("/me", authMiddleware, loginController.me.bind(loginController));
 
 router.use(errorHandler);
 // router.use(

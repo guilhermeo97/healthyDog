@@ -1,5 +1,5 @@
 import Database from "../database/database";
-import type { User } from "./types/user";
+import type { PublicUser, User } from "./types/user";
 import type { ResultSetHeader } from "mysql2/typings/mysql/lib/protocol/packets/ResultSetHeader";
 
 export default class UserModel {
@@ -59,8 +59,12 @@ export default class UserModel {
       if (query.length === 0) {
         return null;
       }
-      const row = query[0];
-      const mappedUser = this.mapRowToUser(row);
+      // Única consulta que devolve o hash da senha, usado para validar o login
+      const row: any = query[0];
+      const mappedUser: User = {
+        ...this.mapRowToUser(row),
+        password: row.password,
+      };
       return mappedUser;
     } catch (error: unknown) {
       console.error("Database error:", error);
@@ -71,27 +75,30 @@ export default class UserModel {
     }
   }
 
-  async getAll(status: number) {
+  // schoolId limita o resultado a uma escola; null traz todas
+  async getAll(status: number, schoolId: number | null) {
     try {
       let sql = "";
       let statusFilter = 3;
       if (status == 1 || status == 0) {
-        sql = "SELECT * FROM users WHERE state = ?;";
+        sql = "SELECT * FROM users WHERE (? IS NULL OR school_id = ?) AND state = ?;";
         statusFilter = status;
       } else if (status == 3) {
-        sql = "SELECT * FROM users;";
+        sql = "SELECT * FROM users WHERE (? IS NULL OR school_id = ?);";
       }
       if (sql === "") {
         return [];
       }
       const query = await Database.query<User[]>(
         sql,
-        statusFilter === 3 ? [] : [statusFilter],
+        statusFilter === 3
+          ? [schoolId, schoolId]
+          : [schoolId, schoolId, statusFilter],
       );
       if (query.length === 0) {
         return [];
       }
-      const mappedUsers: User[] = query.map((user) => {
+      const mappedUsers: PublicUser[] = query.map((user) => {
         return this.mapRowToUser(user);
       });
       return mappedUsers;
@@ -124,12 +131,10 @@ export default class UserModel {
         user.address !== null ? user.address : findUser.address;
       findUser.address =
         user.address !== null ? user.address : findUser.address;
-      findUser.password =
-        user.password !== null ? user.password : findUser.password;
       findUser.guideDog =
         user.guideDog !== null ? user.guideDog : findUser.guideDog;
       findUser.state = user.state !== null ? user.state : findUser.state;
-      const sql = `UPDATE users SET school_id = ?, name = ?, cpf = ?, birth_date = ?, type_acess = ?, email = ?, phone = ?, address = ?, password = ?, guidedog_id = ?, state = ? WHERE id = ?`;
+      const sql = `UPDATE users SET school_id = ?, name = ?, cpf = ?, birth_date = ?, type_acess = ?, email = ?, phone = ?, address = ?, password = COALESCE(?, password), guidedog_id = ?, state = ? WHERE id = ?`;
       const query = await Database.query<ResultSetHeader>(sql, [
         findUser.school,
         findUser.fullName,
@@ -139,7 +144,7 @@ export default class UserModel {
         findUser.email,
         findUser.phone,
         findUser.address,
-        findUser.password,
+        user.password ?? null,
         findUser.guideDog,
         findUser.state,
         findUser.id,
@@ -151,6 +156,21 @@ export default class UserModel {
 
       const updatedUser = await this.getId(findUser.id!);
       return updatedUser;
+    } catch (error: unknown) {
+      console.error("Database error:", error);
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error("Erro desconhecido no banco de dados");
+    }
+  }
+
+  async hasActiveAdmin() {
+    try {
+      const query = await Database.query<any[]>(
+        "SELECT id FROM users WHERE type_acess = 'admin' AND state = 1 LIMIT 1",
+      );
+      return query.length > 0;
     } catch (error: unknown) {
       console.error("Database error:", error);
       if (error instanceof Error) {
@@ -181,7 +201,7 @@ export default class UserModel {
     }
   }
 
-  private mapRowToUser(row: any): User {
+  private mapRowToUser(row: any): PublicUser {
     return {
       id: row.id === undefined ? null : row.id,
       school: row.school_id === undefined ? null : row.school_id,
@@ -192,7 +212,6 @@ export default class UserModel {
       email: row.email === undefined ? null : row.email,
       phone: row.phone === undefined ? null : row.phone,
       address: row.address === undefined ? null : row.address,
-      password: row.password === undefined ? null : row.password,
       guideDog: row.guidedog_id === undefined ? null : row.guidedog_id,
       state: row.state === 1 ? true : false,
       created: row.created === undefined ? null : new Date(row.created),

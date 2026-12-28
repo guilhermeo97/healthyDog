@@ -3,8 +3,12 @@ import dotenv from "dotenv";
 import { router } from "../src/routes/routes";
 import Database from "./database/database";
 import helmet from "helmet";
+import { JwtService } from "./services/jwt.service";
 
 dotenv.config();
+
+// Interrompe a inicialização se a chave dos tokens não estiver configurada
+JwtService.getSecretKey();
 
 const app = express();
 const port = process.env.PORT || 3000;

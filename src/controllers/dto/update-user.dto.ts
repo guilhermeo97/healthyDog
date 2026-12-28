@@ -1,11 +1,13 @@
 import {
   IsEmail,
+  IsEnum,
   IsOptional,
   IsString,
   MinLength,
   IsDateString,
   IsBoolean,
 } from "class-validator";
+import { Role } from "../../models/types/roles";
 
 export default class UpdateUserDto {
   @IsOptional()
@@ -26,7 +28,9 @@ export default class UpdateUserDto {
   birthDate?: Date | null | undefined;
 
   @IsOptional()
-  @IsString({ message: "Access type must be a string" })
+  @IsEnum(Role, {
+    message: `Access type must be one of: ${Object.values(Role).join(", ")}`,
+  })
   acessType?: string | null | undefined;
 
   @IsOptional()

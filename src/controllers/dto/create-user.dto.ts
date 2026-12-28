@@ -1,11 +1,13 @@
 import {
   IsEmail,
+  IsEnum,
   IsNotEmpty,
   IsString,
   MinLength,
   IsDateString,
   IsOptional,
 } from "class-validator";
+import { Role } from "../../models/types/roles";
 
 export default class CreateUserDto {
   @IsNotEmpty({ message: "School ID is required" })
@@ -26,7 +28,9 @@ export default class CreateUserDto {
   birthDate: Date;
 
   @IsNotEmpty({ message: "Access type is required" })
-  @IsString({ message: "Access type must be a string" })
+  @IsEnum(Role, {
+    message: `Access type must be one of: ${Object.values(Role).join(", ")}`,
+  })
   acessType: string;
 
   @IsEmail({}, { message: "Invalid email format" })

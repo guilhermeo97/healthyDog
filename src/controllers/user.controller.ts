@@ -5,6 +5,14 @@ import CreateUserDto from "./dto/create-user.dto";
 import UpdateUserDto from "./dto/update-user.dto";
 import { validate } from "class-validator";
 import { hashPassword } from "../utils/bcrypt";
+import { Role } from "../models/types/roles";
+import {
+  canAccessGuideDog,
+  canAccessSchool,
+  canManageUser,
+  forbidden,
+  schoolFilter,
+} from "../services/access.service";
 
 export default class UserController {
   userModel: UserModel;
@@ -54,6 +62,15 @@ export default class UserController {
         }
       });
       if (valid) return valid;
+      const currentUser = req.currentUser!;
+      if (
+        !canAccessSchool(currentUser, dto.school) ||
+        (currentUser.role !== Role.ADMIN && dto.acessType === Role.ADMIN) ||
+        (dto.guideDog !== null &&
+          !(await canAccessGuideDog(currentUser, dto.guideDog)))
+      ) {
+        return forbidden(res);
+      }
       dto.password = await hashPassword(dto.password);
       const user: User = {
         school: dto.school,
@@ -97,6 +114,12 @@ export default class UserController {
       if (!findUser) {
         return res.status(200).json([]);
       }
+      if (
+        id !== req.currentUser!.userId &&
+        !canManageUser(req.currentUser!, findUser)
+      ) {
+        return forbidden(res);
+      }
       return res.status(200).json(findUser);
     } catch (error) {
       next(error);
@@ -115,7 +138,10 @@ export default class UserController {
       if (status !== 1 && status !== 0 && status !== 3) {
         return res.status(400).json({ message: "Invalid status" });
       }
-      const findUsers = await this.userModel.getAll(status);
+      const findUsers = await this.userModel.getAll(
+        status,
+        schoolFilter(req.currentUser!),
+      );
       return res.status(200).json(findUsers);
     } catch (error) {
       next(error);
@@ -171,6 +197,32 @@ export default class UserController {
         }
       });
       if (valid) return valid;
+      const currentUser = req.currentUser!;
+      const existing = await this.userModel.getId(id);
+      if (existing) {
+        const canManage = canManageUser(currentUser, existing);
+        if (!canManage && id !== currentUser.userId) {
+          return forbidden(res);
+        }
+        // Quem edita só o próprio cadastro não muda escola, perfil, cão ou situação
+        const changesAccess = [
+          dto.school,
+          dto.acessType,
+          dto.guideDog,
+          dto.state,
+        ].some((value) => value !== null);
+        if (!canManage && changesAccess) {
+          return forbidden(res);
+        }
+        if (
+          (dto.school !== null && !canAccessSchool(currentUser, dto.school)) ||
+          (currentUser.role !== Role.ADMIN && dto.acessType === Role.ADMIN) ||
+          (dto.guideDog !== null &&
+            !(await canAccessGuideDog(currentUser, dto.guideDog)))
+        ) {
+          return forbidden(res);
+        }
+      }
       const user: Partial<User> = {
         id,
         school: dto.school,
@@ -181,7 +233,7 @@ export default class UserController {
         email: dto.email,
         phone: dto.phone,
         address: dto.address,
-        password: dto.password,
+        password: dto.password ? hashPassword(dto.password) : null,
         guideDog: dto.guideDog,
         state: dto.state,
       };
@@ -208,6 +260,10 @@ export default class UserController {
       const id = Number(req.params.id);
       if (!id || id <= 0 || isNaN(id)) {
         return res.status(400).json({ message: "Invalid ID" });
+      }
+      const existing = await this.userModel.getId(id);
+      if (existing && !canManageUser(req.currentUser!, existing)) {
+        return forbidden(res);
       }
       const result = await this.userModel.delete(id);
       if (!result) {

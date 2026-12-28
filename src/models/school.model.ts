@@ -46,22 +46,25 @@ export default class SchoolModel {
     }
   }
 
-  async getAll(status: number) {
+  // schoolId limita o resultado a uma escola; null traz todas
+  async getAll(status: number, schoolId: number | null) {
     try {
       let sql = "";
       let statusFilter = 3;
       if (status == 1 || status == 0) {
-        sql = "SELECT * FROM schools WHERE state = ?;";
+        sql = "SELECT * FROM schools WHERE (? IS NULL OR id = ?) AND state = ?;";
         statusFilter = status;
       } else if (status == 3) {
-        sql = "SELECT * FROM schools;";
+        sql = "SELECT * FROM schools WHERE (? IS NULL OR id = ?);";
       }
       if (sql === "") {
         return [];
       }
       const query = await Database.query<School[]>(
         sql,
-        statusFilter === 3 ? [] : [statusFilter],
+        statusFilter === 3
+          ? [schoolId, schoolId]
+          : [schoolId, schoolId, statusFilter],
       );
       if (query.length === 0) {
         return [];
