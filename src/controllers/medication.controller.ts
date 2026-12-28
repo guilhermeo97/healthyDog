@@ -37,6 +37,7 @@ export default class MedicationController {
         veterinarianCrmv,
         veterinarianName,
         medicationType,
+        name,
       } = req.body;
       const dto = new CreateMedicationDto(
         guideDogId,
@@ -48,6 +49,7 @@ export default class MedicationController {
         veterinarianCrmv,
         veterinarianName,
         medicationType,
+        name,
       );
       const valid = await validate(dto).then((errors) => {
         if (errors.length > 0) {
@@ -75,6 +77,7 @@ export default class MedicationController {
         veterinarianCrmv: dto.veterinarianCrmv,
         veterinarianName: dto.veterinarianName,
         medicationType: dto.medicationType,
+        name: dto.name,
         createdAt: new Date(),
         updatedAt: new Date(),
       };
@@ -159,6 +162,7 @@ export default class MedicationController {
         veterinarianCrmv,
         veterinarianName,
         medicationType,
+        name,
       } = req.body;
       const dto = new UpdateMedicationDto(
         guideDogId,
@@ -170,6 +174,7 @@ export default class MedicationController {
         veterinarianCrmv,
         veterinarianName,
         medicationType,
+        name,
       );
       const valid = await validate(dto).then((errors) => {
         if (errors.length > 0) {
@@ -202,6 +207,7 @@ export default class MedicationController {
         veterinarianCrmv: dto.veterinarianCrmv,
         veterinarianName: dto.veterinarianName,
         medicationType: dto.medicationType,
+        name: dto.name,
       };
       const update = await this.medicationModel.update(medication);
       if (!update) {

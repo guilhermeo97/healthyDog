@@ -31,3 +31,10 @@ Use `api`, de `src/api/client.ts`. Os caminhos são os mesmos da API, e o client
 ## Novas telas
 
 Adicione a rota em `src/App.tsx`, dentro de `AppLayout`, para exigir login. `useCurrentUser()` devolve quem está logado, com o perfil em `acessType`.
+
+- `useLoad` busca os dados da tela, e `<Loading>` cuida de carregando, erro e não encontrado.
+- `<Form>` e os campos de `src/components/Form.tsx` cuidam de rótulos, envio e erros.
+- `<ConfirmDialog>` pede confirmação antes de excluir ou inativar.
+- Para avisar que algo foi salvo, navegue com `state: { notice: "…" }`. O `AppLayout` mostra o aviso e leva o foco ao conteúdo.
+- O PATCH da API ignora `null`. Envie só o que mudou, com `changes()`, e use `<OptionalDateField>` para datas que não podem ser apagadas depois de salvas.
+- Datas circulam como `AAAA-MM-DD`. Use `toDay()` ao ler da API, para o fuso não trocar o dia.

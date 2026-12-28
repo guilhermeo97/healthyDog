@@ -21,3 +21,9 @@ export type User = {
   state: boolean | number;
   created: string;
 };
+
+// Só os campos usados pelas telas
+export type School = {
+  id: number;
+  name: string;
+};

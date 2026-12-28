@@ -9,7 +9,7 @@ export default class MedicationModel {
   async create(medication: Medication) {
     try {
       const sql =
-        "INSERT INTO medications (guide_dog_id, user_id, manufacturer, application_date, expiration_date, is_mandatory, veterinarian_crmv, veterinarian_name, medication_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        "INSERT INTO medications (guide_dog_id, user_id, manufacturer, application_date, expiration_date, is_mandatory, veterinarian_crmv, veterinarian_name, medication_type, name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
       const query = await Database.query<ResultSetHeader>(sql, [
         medication.guideDogId,
         medication.userId,
@@ -20,6 +20,7 @@ export default class MedicationModel {
         medication.veterinarianCrmv,
         medication.veterinarianName,
         medication.medicationType,
+        medication.name,
       ]);
       const findMedication = this.getId(query.insertId);
       return findMedication;
@@ -111,8 +112,10 @@ export default class MedicationModel {
         medication.medicationType !== null
           ? medication.medicationType
           : findMedication.medicationType;
+      findMedication.name =
+        medication.name !== null ? medication.name : findMedication.name;
       const sql =
-        "UPDATE medications SET guide_dog_id = ?, user_id = ?, manufacturer = ?, application_date = ?, expiration_date = ?, is_mandatory = ?, veterinarian_crmv = ?, veterinarian_name = ?, medication_type = ? WHERE id = ?";
+        "UPDATE medications SET guide_dog_id = ?, user_id = ?, manufacturer = ?, application_date = ?, expiration_date = ?, is_mandatory = ?, veterinarian_crmv = ?, veterinarian_name = ?, medication_type = ?, name = ? WHERE id = ?";
       const query = await Database.query<ResultSetHeader>(sql, [
         findMedication.guideDogId,
         findMedication.userId,
@@ -123,6 +126,7 @@ export default class MedicationModel {
         findMedication.veterinarianCrmv,
         findMedication.veterinarianName,
         findMedication.medicationType,
+        findMedication.name,
         findMedication.id,
       ]);
       if (query.affectedRows === 0) {
@@ -177,6 +181,7 @@ export default class MedicationModel {
         row.veterinarian_name === undefined ? null : row.veterinarian_name,
       medicationType:
         row.medication_type === undefined ? null : row.medication_type,
+      name: row.name === undefined ? null : row.name,
       createdAt: row.created_at === undefined ? null : row.created_at,
       updatedAt: row.updated_at === undefined ? null : row.updated_at,
     };

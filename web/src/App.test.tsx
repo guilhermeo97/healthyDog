@@ -35,6 +35,9 @@ beforeEach(() => {
         loggedIn = false;
         return new Response(null, { status: 204 });
       }
+      if (loggedIn && url.startsWith("/api/guidedog/all/")) {
+        return Response.json([]);
+      }
       return loggedIn
         ? Response.json(user)
         : Response.json({ message: "Invalid or expired token" }, { status: 401 });
