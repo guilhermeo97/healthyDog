@@ -29,6 +29,8 @@ export type Medication = {
   veterinarianCrmv: string;
   veterinarianName: string;
   medicationType: MedicationType;
+  // Vazio nos registros anteriores ao campo
+  name: string;
 };
 
 export type Consultation = {
@@ -63,6 +65,7 @@ function readMedication(row: Medication): Medication {
     applicationDate: toDay(row.applicationDate),
     expirationDate: toDay(row.expirationDate),
     isMandatory: Boolean(row.isMandatory),
+    name: row.name ?? "",
     veterinarianCrmv: row.veterinarianCrmv ?? "",
     veterinarianName: row.veterinarianName ?? "",
   };

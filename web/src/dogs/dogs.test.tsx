@@ -31,6 +31,7 @@ function medication(id: number, guideDogId: number, expirationDate: string) {
     veterinarianCrmv: "123",
     veterinarianName: "Eva",
     medicationType: "VACCINE",
+    name: null as string | null,
   };
 }
 
@@ -124,6 +125,22 @@ it("mostra só os medicamentos do cão e os vencimentos próximos", async () => 
   expect(expiring[0]!.textContent).toMatch(/Fabricante 1.*Venceu ontem/);
   expect(expiring[0]!.textContent).toMatch(/mais recente.*Fabricante 3/);
   expect(expiring[1]!.textContent).toMatch(/Fabricante 2.*Vence em 30 dias/);
+});
+
+it("para de avisar quando o mesmo medicamento foi aplicado de novo", async () => {
+  medications[0]!.name = "V-10";
+  medications[1]!.name = "Antirrábica";
+  medications[2]!.name = "v10";
+  open("/caes/1");
+  await screen.findByRole("heading", { name: "Thor" });
+  const expiring = section("Vencimentos").getAllByRole("listitem");
+  expect(expiring).toHaveLength(1);
+  // Outra vacina mais recente não renova esta, nem vira sugestão
+  expect(expiring[0]!.textContent).toMatch(/Vacina Antirrábica/);
+  expect(expiring[0]!.textContent).not.toMatch(/mais recente/);
+  expect(section("Medicamentos").getByText(/Nova aplicação em/).textContent).toBe(
+    "Nova aplicação em 03/01/2025",
+  );
 });
 
 it("só exclui depois de confirmar", async () => {

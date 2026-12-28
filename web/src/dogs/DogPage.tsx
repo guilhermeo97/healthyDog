@@ -22,6 +22,7 @@ import {
   newerApplication,
   SOON_DAYS,
   type Expiry,
+  type Newer,
 } from "./health";
 import { formatVet, formatWeight, genderLabels } from "./labels";
 
@@ -103,7 +104,9 @@ function DogRecord({
   const expiring = medications
     .flatMap((medication) => {
       const expiry = expiryOf(medication, now);
-      return expiry ? [{ medication, expiry }] : [];
+      const newer = newerApplication(medication, medications);
+      if (!expiry || newer?.kind === "renewed") return [];
+      return [{ medication, expiry, newer }];
     })
     .sort((a, b) =>
       a.medication.expirationDate!.localeCompare(b.medication.expirationDate!),
@@ -212,28 +215,21 @@ function DogRecord({
           <p>Nada vencido nem vencendo nos próximos {SOON_DAYS} dias.</p>
         ) : (
           <ul className="records">
-            {expiring.map(({ medication, expiry }) => {
-              const newer = newerApplication(medication, medications);
-              return (
-                <li key={medication.id}>
-                  <p className="record-title">
-                    {medicationName(medication)}
-                    <ExpiryTag expiry={expiry} />
-                  </p>
-                  <p className="record-info">
-                    Vencimento em {formatDay(medication.expirationDate!)}
-                    {medication.isMandatory && ", obrigatório"}
-                  </p>
-                  {newer && (
-                    <p className="record-info">
-                      Há uma aplicação mais recente do mesmo tipo:{" "}
-                      {medicationName(newer)}, em{" "}
-                      {formatDay(newer.applicationDate)}.
-                    </p>
-                  )}
-                </li>
-              );
-            })}
+            {expiring.map(({ medication, expiry, newer }) => (
+              <li key={medication.id}>
+                <p className="record-title">
+                  {medicationName(medication)}
+                  <ExpiryTag expiry={expiry} />
+                </p>
+                <p className="record-info">
+                  Vencimento em {formatDay(medication.expirationDate!)}
+                  {medication.isMandatory && ", obrigatório"}
+                </p>
+                {newer && (
+                  <p className="record-info">{newerNote(newer)}</p>
+                )}
+              </li>
+            ))}
           </ul>
         )}
       </Section>
@@ -254,8 +250,17 @@ function DogRecord({
               <li key={medication.id}>
                 <p className="record-title">
                   {medicationName(medication)}
-                  <ExpiryTag expiry={expiryOf(medication, now)} />
+                  <MedicationTag
+                    medication={medication}
+                    all={medications}
+                    now={now}
+                  />
                 </p>
+                {medication.name && medication.manufacturer && (
+                  <p className="record-info">
+                    Fabricante: {medication.manufacturer}
+                  </p>
+                )}
                 <p className="record-info">
                   Aplicação em {formatDay(medication.applicationDate)}
                   {medication.expirationDate &&
@@ -347,8 +352,17 @@ function DogRecord({
   );
 }
 
-function medicationName({ medicationType, manufacturer }: Medication): string {
-  return [medicationLabels[medicationType], manufacturer]
+function newerNote({ medication, kind }: Newer): string {
+  const date = formatDay(medication.applicationDate);
+  return kind === "no-expiry"
+    ? `Houve nova aplicação em ${date}, mas sem data de vencimento. Preencha a data para tirar este aviso.`
+    : `Há uma aplicação mais recente do mesmo tipo: ${medicationName(medication)}, em ${date}. Se for do mesmo medicamento, preencha o mesmo nome nos dois registros para tirar este aviso.`;
+}
+
+// Registros antigos não têm nome, então o fabricante ajuda a diferenciar
+function medicationName(medication: Medication): string {
+  const { medicationType, name, manufacturer } = medication;
+  return [medicationLabels[medicationType], name || manufacturer]
     .filter(Boolean)
     .join(" ");
 }
@@ -375,6 +389,27 @@ function Section({
       {children}
     </section>
   );
+}
+
+function MedicationTag({
+  medication,
+  all,
+  now,
+}: {
+  medication: Medication;
+  all: Medication[];
+  now: string;
+}) {
+  const expiry = expiryOf(medication, now);
+  const newer = newerApplication(medication, all);
+  if (expiry && newer?.kind === "renewed") {
+    return (
+      <span className="tag">
+        Nova aplicação em {formatDay(newer.medication.applicationDate)}
+      </span>
+    );
+  }
+  return <ExpiryTag expiry={expiry} />;
 }
 
 function ExpiryTag({ expiry }: { expiry: Expiry | null }) {

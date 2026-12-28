@@ -11,6 +11,7 @@ export type Medication = {
   veterinarianCrmv: string | null | undefined;
   veterinarianName: string | null | undefined;
   medicationType: MedicationType | null | undefined;
+  name: string | null | undefined;
   createdAt: Date | null | undefined;
   updatedAt: Date | null | undefined;
 };

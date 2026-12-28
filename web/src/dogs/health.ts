@@ -27,23 +27,45 @@ export function expiryOf(
   return { overdue: false, label: `Vence em ${days} dias` };
 }
 
-// Aplicação mais recente do mesmo tipo. O registro não diz qual é a vacina, só
-// o tipo e o fabricante, então isto informa quem lê, mas não anula o vencimento.
+export type Newer = {
+  medication: Medication;
+  // renewed: é o mesmo medicamento e tem o próprio vencimento, que passa a valer
+  // no-expiry: é o mesmo medicamento, mas sem vencimento preenchido
+  // unknown: falta o nome em um dos dois, e não dá para saber se é o mesmo
+  kind: "renewed" | "no-expiry" | "unknown";
+};
+
+// Aplicação mais recente que substitui, ou pode substituir, esta. Na dúvida, o
+// vencimento continua valendo: pior que um aviso a mais é esconder um atraso.
 export function newerApplication(
   medication: Medication,
   all: Medication[],
-): Medication | null {
-  return all
+): Newer | null {
+  const newer = all
     .filter(
       (other) =>
         other.medicationType === medication.medicationType &&
         other.applicationDate > medication.applicationDate,
     )
-    .reduce<Medication | null>(
-      (latest, other) =>
-        !latest || other.applicationDate > latest.applicationDate
-          ? other
-          : latest,
-      null,
-    );
+    .sort((a, b) => b.applicationDate.localeCompare(a.applicationDate));
+
+  const same = newer.filter(
+    (other) => medication.name && sameName(other.name, medication.name),
+  );
+  const renewal = same.find((other) => other.expirationDate);
+  if (renewal) return { medication: renewal, kind: "renewed" };
+  if (same[0]) return { medication: same[0], kind: "no-expiry" };
+
+  const unknown = newer.find((other) => !medication.name || !other.name);
+  return unknown ? { medication: unknown, kind: "unknown" } : null;
+}
+
+// Ignora maiúsculas, acentos, espaços e pontuação: "V-10" e "v10" são iguais
+function sameName(a: string, b: string): boolean {
+  const normalize = (name: string) =>
+    name
+      .normalize("NFD")
+      .replace(/[^\p{L}\p{N}]/gu, "")
+      .toLowerCase();
+  return normalize(a) === normalize(b);
 }

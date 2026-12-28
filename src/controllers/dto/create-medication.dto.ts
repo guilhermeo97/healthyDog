@@ -5,6 +5,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  MaxLength,
   Min,
 } from "class-validator";
 import type { MedicationType } from "../../models/types/medication";
@@ -34,6 +35,10 @@ export default class CreateMedicationDto {
     message: "medicationType must be one of: VACCINE, DEWORMER, ANTIPARASITIC",
   })
   medicationType: MedicationType;
+  @IsOptional()
+  @IsString({ message: "name must be a string" })
+  @MaxLength(100, { message: "name must be at most 100 characters long" })
+  name?: string | null | undefined;
 
   constructor(
     guideDogId: number,
@@ -45,6 +50,7 @@ export default class CreateMedicationDto {
     veterinarianCrmv: string,
     veterinarianName: string,
     medicationType: MedicationType,
+    name?: string | null | undefined,
   ) {
     this.guideDogId = guideDogId;
     this.userId = userId || null;
@@ -55,5 +61,6 @@ export default class CreateMedicationDto {
     this.veterinarianCrmv = veterinarianCrmv;
     this.veterinarianName = veterinarianName;
     this.medicationType = medicationType;
+    this.name = (typeof name === "string" ? name.trim() : name) ?? null;
   }
 }

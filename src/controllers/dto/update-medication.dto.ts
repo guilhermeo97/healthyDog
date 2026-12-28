@@ -5,6 +5,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  MaxLength,
   Min,
 } from "class-validator";
 
@@ -41,6 +42,10 @@ export default class UpdateMedicationDto {
     message: "medicationType must be one of: VACCINE, DEWORMER, ANTIPARASITIC",
   })
   medicationType: MedicationType | undefined | null;
+  @IsOptional()
+  @IsString({ message: "name must be a string" })
+  @MaxLength(100, { message: "name must be at most 100 characters long" })
+  name?: string | null | undefined;
 
   constructor(
     guideDogId?: number | undefined | null,
@@ -52,6 +57,7 @@ export default class UpdateMedicationDto {
     veterinarianCrmv?: string | undefined | null,
     veterinarianName?: string | undefined | null,
     medicationType?: MedicationType | undefined | null,
+    name?: string | null | undefined,
   ) {
     this.guideDogId = guideDogId !== undefined ? guideDogId : null;
     this.userId = userId !== undefined ? userId : null;
@@ -65,5 +71,6 @@ export default class UpdateMedicationDto {
     this.veterinarianName =
       veterinarianName !== undefined ? veterinarianName : null;
     this.medicationType = medicationType !== undefined ? medicationType : null;
+    this.name = (typeof name === "string" ? name.trim() : name) ?? null;
   }
 }

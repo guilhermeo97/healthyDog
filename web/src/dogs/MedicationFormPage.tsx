@@ -15,6 +15,7 @@ import { today } from "../dates";
 import {
   getDog,
   getMedication,
+  listMedications,
   type Dog,
   type Medication,
   type MedicationType,
@@ -32,7 +33,12 @@ export function MedicationFormPage() {
       if (medication && medication.guideDogId !== dog.id) {
         throw new ApiError(404, ["Registro não encontrado."]);
       }
-      return { dog, medication };
+      const names = (await listMedications(dog.id)).map(({ name }) => name);
+      return {
+        dog,
+        medication,
+        knownNames: [...new Set(names)].filter(Boolean),
+      };
     }, [dogId, medicationId]),
   );
   return (
@@ -45,9 +51,11 @@ export function MedicationFormPage() {
 function MedicationForm({
   dog,
   medication,
+  knownNames,
 }: {
   dog: Dog;
   medication: Medication | null;
+  knownNames: string[];
 }) {
   const user = useCurrentUser();
   const navigate = useNavigate();
@@ -59,6 +67,7 @@ function MedicationForm({
   async function save(data: FormData) {
     const values = {
       medicationType: text(data, "medicationType") as MedicationType,
+      name: text(data, "name"),
       manufacturer: text(data, "manufacturer"),
       applicationDate,
       expirationDate: optionalText(data, "expirationDate"),
@@ -111,6 +120,20 @@ function MedicationForm({
             </option>
           ))}
         </SelectField>
+        <TextField
+          label="Nome"
+          name="name"
+          defaultValue={medication?.name}
+          maxLength={100}
+          list="known-names"
+          hint="Por exemplo, antirrábica ou V10. Repita o nome ao renovar, para o vencimento anterior deixar de valer."
+          required
+        />
+        <datalist id="known-names">
+          {knownNames.map((name) => (
+            <option key={name} value={name} />
+          ))}
+        </datalist>
         <TextField
           label="Fabricante"
           name="manufacturer"
