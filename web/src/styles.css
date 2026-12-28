@@ -11,6 +11,8 @@
   --green-light: #e3f2e9;
   --error: #a3121f;
   --error-bg: #fdecee;
+  --soon: #6b4700;
+  --soon-bg: #fff1cc;
 
   color: var(--ink);
   background: var(--paper);
@@ -46,7 +48,15 @@ a {
   outline: none;
 }
 
-input {
+h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+input,
+select,
+textarea {
   width: 100%;
   min-height: 3rem;
   padding: 0.5rem 0.75rem;
@@ -65,12 +75,17 @@ input {
 
 .button,
 .button-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 3rem;
   padding: 0.5rem 1.25rem;
   border: 2px solid var(--green);
   border-radius: 6px;
   font: inherit;
   font-weight: 700;
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -95,6 +110,30 @@ input {
 
 .button-quiet:hover {
   background: var(--green-light);
+}
+
+.button-danger {
+  border-color: var(--error);
+  background: var(--error);
+}
+
+.button-danger:hover {
+  background: #7d0c17;
+}
+
+.button-quiet-danger {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.button-quiet-danger:hover {
+  background: var(--error-bg);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
 .message {
@@ -212,6 +251,20 @@ input {
   font-size: 1.25rem;
 }
 
+.app-nav {
+  flex: 1;
+}
+
+.app-nav a {
+  display: inline-block;
+  padding: 0.5rem 0;
+}
+
+.app-nav a[aria-current="page"] {
+  color: var(--green);
+  font-weight: 700;
+}
+
 .app-account {
   display: flex;
   flex-wrap: wrap;
@@ -239,6 +292,180 @@ input {
 .details dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+/* Listas e fichas */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.page-head h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.section {
+  margin-top: 3rem;
+}
+
+.section .page-head {
+  margin-bottom: 1rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.filters a {
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.filters a:hover {
+  background: var(--green-light);
+}
+
+.filters a[aria-current] {
+  border-color: var(--green);
+  color: var(--paper);
+  background: var(--green);
+  font-weight: 700;
+}
+
+.records {
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--line);
+  list-style: none;
+}
+
+.records li {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.records p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.record-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.record-info {
+  color: var(--ink-soft);
+}
+
+.records .record-notes {
+  max-width: 42rem;
+  margin-top: 0.5rem;
+  white-space: pre-line;
+}
+
+.record-actions {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 0.25rem;
+}
+
+.record-actions > * {
+  padding: 0.5rem 0;
+  border: 0;
+  color: var(--green);
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.record-actions .link-danger {
+  color: var(--error);
+}
+
+.tag {
+  display: inline-block;
+  margin-left: 0.75rem;
+  padding: 0.125rem 0.625rem;
+  border-radius: 6px;
+  background: var(--green-light);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+
+.tag-overdue {
+  color: var(--error);
+  background: var(--error-bg);
+}
+
+.tag-soon {
+  color: var(--soon);
+  background: var(--soon-bg);
+}
+
+/* Formulários */
+.form {
+  max-width: 32rem;
+}
+
+.field {
+  margin-bottom: 1.25rem;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-weight: 700;
+}
+
+.field .optional {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.hint {
+  margin: 0.375rem 0 0;
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  font-weight: 700;
+}
+
+.checkbox input {
+  width: 1.5rem;
+  min-height: 1.5rem;
+  accent-color: var(--green);
+}
+
+dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 6px;
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: rgb(10 30 20 / 60%);
 }
 
 @media (max-width: 48rem) {
