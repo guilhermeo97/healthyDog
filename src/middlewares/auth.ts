@@ -1,23 +1,15 @@
 import type { Request, Response, NextFunction } from "express";
 import { JwtService } from "../services/jwt.service";
+import { AUTH_COOKIE_NAME, getCookie } from "../utils/cookies";
 
 export function authMiddleware(
   req: Request,
   res: Response,
   next: NextFunction,
 ) {
-  //console.log(req.headers.cookie);
-  const auth_token = req.headers.cookie;
-
-  if (!auth_token) {
-    return res.status(401).json({ message: "Authorization header missing" });
-  }
-
-  const token = auth_token.split("=")[1];
+  const token = getCookie(req.headers.cookie, AUTH_COOKIE_NAME);
   if (!token) {
-    return res
-      .status(401)
-      .json({ message: "Token missing from Authorization header" });
+    return res.status(401).json({ message: "Authentication cookie missing" });
   }
 
   try {

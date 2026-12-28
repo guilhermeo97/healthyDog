@@ -14,6 +14,9 @@ export type User = {
   created: Date | null | undefined;
 };
 
+// Usuário sem o hash da senha, seguro para devolver nas respostas da API
+export type PublicUser = Omit<User, "password">;
+
 // id,
 // school,
 // fullName,

@@ -216,6 +216,8 @@ router.delete(
 
 // Login route
 router.post("/login", loginController.login.bind(loginController));
+router.post("/logout", loginController.logout.bind(loginController));
+router.get("/me", authMiddleware, loginController.me.bind(loginController));
 
 router.use(errorHandler);
 // router.use(

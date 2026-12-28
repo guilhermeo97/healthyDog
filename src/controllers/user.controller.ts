@@ -181,7 +181,7 @@ export default class UserController {
         email: dto.email,
         phone: dto.phone,
         address: dto.address,
-        password: dto.password,
+        password: dto.password ? hashPassword(dto.password) : null,
         guideDog: dto.guideDog,
         state: dto.state,
       };

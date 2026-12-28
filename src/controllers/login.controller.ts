@@ -7,6 +7,7 @@ import { comparePassword } from "../utils/bcrypt";
 import type { UserPayload } from "../models/types/user-payload";
 import { JwtService } from "../services/jwt.service";
 import { Role } from "../models/types/roles";
+import { AUTH_COOKIE_NAME, getAuthCookieOptions } from "../utils/cookies";
 
 export default class LoginController {
   userModel: UserModel;
@@ -47,6 +48,9 @@ export default class LoginController {
       if (!isMatch) {
         return res.status(401).json({ message: "Invalid password" });
       }
+      if (!foundUser.state) {
+        return res.status(403).json({ message: "User is inactive" });
+      }
       if (!foundUser.email || !foundUser.id || !foundUser.acessType) {
         return res.status(500).json({ message: "User data is incomplete" });
       }
@@ -57,13 +61,37 @@ export default class LoginController {
       };
 
       const token = JwtService.generateToken(userPayload);
-      res.cookie("auth_token", token, {
-        httpOnly: true, // Impede acesso via JavaScript no cliente
-        secure: process.env.NODE_ENV === "production", // Só envia via HTTPS em produção
-        sameSite: "strict", // Protege contra ataques CSRF
+      res.cookie(AUTH_COOKIE_NAME, token, {
+        ...getAuthCookieOptions(),
         maxAge: 3600000, // 1 hora de validade
       });
       return res.status(200).json({ message: "Login successful" });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  logout(req: Request, res: Response) {
+    /*
+      Remover o cookie de autenticação do navegador
+      Retornar status 204, mesmo que o usuário já esteja deslogado
+    */
+    res.clearCookie(AUTH_COOKIE_NAME, getAuthCookieOptions());
+    return res.status(204).end();
+  }
+
+  async me(req: Request, res: Response, next: NextFunction) {
+    /*
+      Ler o ID do usuário logado a partir do token já validado
+      Buscar o usuário no banco para devolver os dados atuais
+      Retornar o usuário com status 200 ou 401 se ele não existir ou estiver inativo
+    */
+    try {
+      const user = await this.userModel.getId(Number(req.currentUser?.userId));
+      if (!user || !user.state) {
+        return res.status(401).json({ message: "User not found or inactive" });
+      }
+      return res.status(200).json(user);
     } catch (error) {
       next(error);
     }
