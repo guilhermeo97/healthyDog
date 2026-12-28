@@ -1,6 +1,14 @@
 import { Route, Routes } from "react-router";
+import { SchoolFormPage } from "./admin/SchoolFormPage";
+import { SchoolListPage } from "./admin/SchoolListPage";
+import { TransferFormPage } from "./admin/TransferFormPage";
+import { TransferListPage } from "./admin/TransferListPage";
+import { UserFormPage } from "./admin/UserFormPage";
+import { UserListPage } from "./admin/UserListPage";
 import { AuthProvider } from "./auth/AuthProvider";
+import { canManageSchools, isManager } from "./auth/permissions";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
+import { RequireAccess } from "./auth/RequireAccess";
 import { SessionGate } from "./auth/SessionGate";
 import { ConsultationFormPage } from "./dogs/ConsultationFormPage";
 import { DogFormPage } from "./dogs/DogFormPage";
@@ -42,6 +50,28 @@ export function App() {
                   <Route
                     path="consultas/:consultationId/editar"
                     element={<ConsultationFormPage />}
+                  />
+                </Route>
+              </Route>
+              <Route element={<RequireAccess allow={isManager} />}>
+                <Route path="/escolas">
+                  <Route index element={<SchoolListPage />} />
+                  <Route element={<RequireAccess allow={canManageSchools} />}>
+                    <Route path="nova" element={<SchoolFormPage />} />
+                  </Route>
+                  <Route path=":schoolId/editar" element={<SchoolFormPage />} />
+                </Route>
+                <Route path="/usuarios">
+                  <Route index element={<UserListPage />} />
+                  <Route path="novo" element={<UserFormPage />} />
+                  <Route path=":userId/editar" element={<UserFormPage />} />
+                </Route>
+                <Route path="/transferencias">
+                  <Route index element={<TransferListPage />} />
+                  <Route path="nova" element={<TransferFormPage />} />
+                  <Route
+                    path=":transferId/editar"
+                    element={<TransferFormPage />}
                   />
                 </Route>
               </Route>

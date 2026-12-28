@@ -252,7 +252,10 @@ textarea {
 }
 
 .app-nav {
+  display: flex;
   flex: 1;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
 }
 
 .app-nav a {
@@ -469,6 +472,11 @@ dialog::backdrop {
 }
 
 @media (max-width: 48rem) {
+  .app-nav {
+    flex-basis: 100%;
+    order: 1;
+  }
+
   .login {
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr;

@@ -1,25 +1,24 @@
 import { useCallback } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Link } from "react-router";
 import { useLoad } from "../api/useLoad";
 import { useCurrentUser } from "../auth/auth-context";
 import { canManageDogs } from "../auth/permissions";
 import { Loading } from "../components/Loading";
+import { StatusFilter } from "../components/StatusFilter";
+import { useStatusFilter } from "../components/useStatusFilter";
 import { formatAge, today } from "../dates";
-import { listDogs, type Dog, type DogStatus } from "./dogs-api";
+import { listDogs, type Dog } from "./dogs-api";
 import { formatWeight, genderLabels } from "./labels";
 
-const filters: { slug: string; label: string; status: DogStatus; empty: string }[] = [
-  { slug: "ativos", label: "Ativos", status: 1, empty: "Nenhum cão ativo." },
-  { slug: "inativos", label: "Inativos", status: 0, empty: "Nenhum cão inativo." },
-  { slug: "todos", label: "Todos", status: 3, empty: "Nenhum cão cadastrado." },
-];
+const empty = {
+  1: "Nenhum cão ativo.",
+  0: "Nenhum cão inativo.",
+  3: "Nenhum cão cadastrado.",
+};
 
 export function DogListPage() {
   const user = useCurrentUser();
-  const [params] = useSearchParams();
-  const filter =
-    filters.find(({ slug }) => slug === params.get("situacao")) ?? filters[0]!;
-  const { status } = filter;
+  const status = useStatusFilter();
   const { state, reload } = useLoad(
     useCallback(() => listDogs(status), [status]),
   );
@@ -35,21 +34,11 @@ export function DogListPage() {
           </Link>
         )}
       </div>
-      <nav className="filters" aria-label="Situação">
-        {filters.map(({ slug, label }) => (
-          <Link
-            key={slug}
-            to={`?situacao=${slug}`}
-            aria-current={slug === filter.slug ? "true" : undefined}
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
+      <StatusFilter labels={["Ativos", "Inativos", "Todos"]} />
       <Loading state={state} onRetry={reload}>
         {(dogs) =>
           dogs.length === 0 ? (
-            <p>{filter.empty}</p>
+            <p>{empty[status]}</p>
           ) : (
             <ul className="records">
               {dogs.map((dog) => (

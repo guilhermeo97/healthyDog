@@ -55,7 +55,7 @@ export default class GuideDogTransferController {
       const guideDogTransfer: GuideDogTransfer = {
         guideDogId: dto.guideDogId,
         userId: dto.userId,
-        startDate: new Date(dto.startDate),
+        startDate: dto.startDate,
         endDate: dto.endDate,
         transferReason: dto.transferReason,
         createdAt: new Date(),
