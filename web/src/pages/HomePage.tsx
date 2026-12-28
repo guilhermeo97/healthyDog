@@ -1,12 +1,5 @@
-import type { Role } from "../api/types";
+import { roleLabels } from "../admin/labels";
 import { useCurrentUser } from "../auth/auth-context";
-
-const roleLabels: Record<Role, string> = {
-  admin: "Administração",
-  school_user: "Escola",
-  volunteer_user: "Família socializadora",
-  guide_dog_user: "Usuário de cão-guia",
-};
 
 export function HomePage() {
   const user = useCurrentUser();

@@ -1,4 +1,5 @@
 import { api } from "../api/client";
+import type { Status } from "../api/types";
 import { toDay } from "../dates";
 
 // Espelham src/models/types/ da API, já com datas em "AAAA-MM-DD"
@@ -43,9 +44,6 @@ export type Consultation = {
   consultationNotes: string;
 };
 
-// Valores do parâmetro :status de /guidedog/all
-export type DogStatus = 0 | 1 | 3;
-
 // O MySQL devolve decimal como texto ("28.50")
 function readDog(row: Dog): Dog {
   return {
@@ -81,7 +79,7 @@ function readConsultation(row: Consultation): Consultation {
   };
 }
 
-export async function listDogs(status: DogStatus): Promise<Dog[]> {
+export async function listDogs(status: Status): Promise<Dog[]> {
   const rows = await api.get<Dog[]>(`/guidedog/all/${status}`);
   return rows.map(readDog).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
 }

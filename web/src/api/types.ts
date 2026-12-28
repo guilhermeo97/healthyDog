@@ -22,8 +22,15 @@ export type User = {
   created: string;
 };
 
-// Só os campos usados pelas telas
 export type School = {
   id: number;
   name: string;
+  cnpj: string;
+  email: string;
+  phone: string;
+  address: string;
+  state: boolean;
 };
+
+// Valores do parâmetro :status das listagens: ativos, inativos ou todos
+export type Status = 1 | 0 | 3;

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { useAuth, useCurrentUser } from "../auth/auth-context";
+import { isManager } from "../auth/permissions";
 
 export function AppLayout() {
   const { signOut } = useAuth();
@@ -43,6 +44,13 @@ export function AppLayout() {
         </Link>
         <nav className="app-nav" aria-label="Principal">
           <NavLink to="/caes">Cães-guia</NavLink>
+          {isManager(user) && (
+            <>
+              <NavLink to="/transferencias">Transferências</NavLink>
+              <NavLink to="/usuarios">Usuários</NavLink>
+              <NavLink to="/escolas">Escolas</NavLink>
+            </>
+          )}
         </nav>
         <div className="app-account">
           <span>{user.fullName}</span>
