@@ -1,4 +1,6 @@
 {
+  // O front-end tem a própria configuração em web/
+  "exclude": ["node_modules", "dist", "web"],
   // Visit https://aka.ms/tsconfig to read more about this file
   "compilerOptions": {
     // File Layout

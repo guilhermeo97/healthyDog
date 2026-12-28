@@ -1,0 +1,264 @@
+/* Cores do piso tátil: amarelo de alerta com texto azul-escuro.
+   A fonte Atkinson Hyperlegible foi feita para baixa visão. */
+:root {
+  --ink: #14213d;
+  --ink-soft: #46516b;
+  --paper: #ffffff;
+  --line: #76809a;
+  --tactile: #f5c400;
+  --tactile-dot: #dcae00;
+  --error: #a3121f;
+  --error-bg: #fdecee;
+  --info-bg: #fff6cf;
+
+  color: var(--ink);
+  background: var(--paper);
+  font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1 {
+  margin: 0 0 1.5rem;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+#conteudo:focus {
+  outline: none;
+}
+
+input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  color: inherit;
+  background: var(--paper);
+  font: inherit;
+}
+
+.brand {
+  margin: 0;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.button,
+.button-quiet {
+  min-height: 3rem;
+  padding: 0.5rem 1.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.button:hover {
+  background: #25365f;
+}
+
+.button[aria-disabled="true"] {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+.button-quiet {
+  color: var(--ink);
+  background: transparent;
+}
+
+.button-quiet:hover {
+  background: var(--tactile);
+}
+
+.message {
+  margin: 0 0 1.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  background: var(--info-bg);
+}
+
+.message p {
+  margin: 0;
+}
+
+.message-error {
+  color: var(--error);
+  background: var(--error-bg);
+}
+
+.notice {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+}
+
+/* Login */
+.login {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+}
+
+.login-brand {
+  display: flex;
+  flex-direction: column;
+  padding: 3rem;
+  background: var(--tactile);
+}
+
+.login-brand::before {
+  content: "";
+  flex: 1;
+  order: 1;
+  margin: 2.5rem 0;
+  background: radial-gradient(
+      circle,
+      var(--tactile-dot) 0.6rem,
+      transparent 0.65rem
+    )
+    0 0 / 3rem 3rem round;
+}
+
+.login-brand .brand {
+  font-size: 1.5rem;
+}
+
+.login-tagline {
+  order: 2;
+  max-width: 24rem;
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.35;
+}
+
+.login-main {
+  display: grid;
+  place-items: center;
+  padding: 3rem 1.5rem;
+}
+
+.login-form {
+  width: 100%;
+  max-width: 24rem;
+}
+
+.login-form label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-weight: 700;
+}
+
+.login-form input {
+  margin-bottom: 1.25rem;
+}
+
+.login-form .button {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+/* Área logada */
+.skip-link {
+  position: absolute;
+  top: -10rem;
+  left: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--paper);
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 6px solid var(--tactile);
+}
+
+.app-header .brand {
+  font-size: 1.25rem;
+}
+
+.app-account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.app-main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+}
+
+.details dt {
+  color: var(--ink-soft);
+}
+
+.details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 48rem) {
+  .login {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .login-brand {
+    gap: 0.5rem;
+    padding: 1.5rem;
+  }
+
+  .login-brand::before {
+    display: none;
+  }
+
+  .login-tagline {
+    font-size: 1.125rem;
+  }
+
+  .login-main {
+    place-items: start center;
+  }
+}
